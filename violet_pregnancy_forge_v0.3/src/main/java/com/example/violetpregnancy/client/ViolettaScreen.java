@@ -43,19 +43,19 @@ public class ViolettaScreen extends Screen {
         int w = 240;
         int y = 70;
         addAction(x, y, w, "Рассказать историю", 0); y += 24;
-        addAction(x, y, w, "Дать подарок (торт / ягоды / цветы)", 1); y += 24;
+        addAction(x, y, w, "Подарок (торт/ягоды/цветы)", 1); y += 24;
         addAction(x, y, w, "Обнять", 2); y += 24;
-        if (playerHasVagina) { addAction(x, y, w, "Она трахнет тебя", 3); y += 24; }
-        if (playerHasPenis) { addAction(x, y, w, "Трахнуть Виолетту", 4); y += 24; }
-        if (playerLactating) { addAction(x, y, w, "Покормить её своим молоком", 5); y += 24; }
+        if (playerHasVagina) { addAction(x, y, w, "Она сверху", 3); y += 24; }
+        if (playerHasPenis) { addAction(x, y, w, "Трахнуть её", 4); y += 24; }
+        if (playerLactating) { addAction(x, y, w, "Моё молоко — ей", 5); y += 24; }
         if (herLactating) { addAction(x, y, w, "Выпить её молоко", 6); y += 24; }
         if (herStage == 10) {
-            addRenderableWidget(Button.builder(Component.literal("Принять у Виолетты роды (ритуал)"), button ->
+            addRenderableWidget(Button.builder(Component.literal("Принять роды"), button ->
                     Minecraft.getInstance().setScreen(new BirthScreen(entityId)))
                     .bounds(x, y, w, 20).build());
             y += 24;
         }
-        addAction(x, y, w, "Раздеть / одеть Виолетту", 8); y += 24;
+        addAction(x, y, w, "Раздеть/одеть", 8); y += 24;
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose()).bounds(x, y, w, 20).build());
     }
 
@@ -70,11 +70,10 @@ public class ViolettaScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.drawCenteredString(font, title, width / 2, 16, 0xD8B4FE);
-        graphics.drawCenteredString(font, "Виолетта — фута с большими яйцами: объём спермы за раз у неё максимальный.", width / 2, 30, 0xCFCFCF);
-        graphics.drawCenteredString(font, "Её стадия беременности: " + herStage + (herLactating ? "  •  у неё лактация" : ""),
-                width / 2, 44, 0xFFBBCC);
-        graphics.drawCenteredString(font, "Доверие: " + trust + "   Симпатия: " + affection + "   Похоть: " + lust,
-                width / 2, 56, 0xFFDD88);
+        graphics.drawCenteredString(font, "Стадия: " + herStage + (herLactating ? " • лактация" : ""),
+                width / 2, 30, 0xFFBBCC);
+        graphics.drawCenteredString(font, "Доверие " + trust + " • Симпатия " + affection + " • Похоть " + lust,
+                width / 2, 44, 0xFFDD88);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

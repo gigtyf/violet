@@ -47,7 +47,7 @@ public class EditorScreen extends Screen {
     private final List<IntSlider> sliders = new ArrayList<>();
 
     public EditorScreen() {
-        super(Component.literal("Редактор персонажа"));
+        super(Component.literal("Тело"));
     }
 
     private class IntSlider extends AbstractSliderButton {
@@ -307,7 +307,7 @@ public class EditorScreen extends Screen {
             graphics.fill(r(cx + legGap), r(legTop), r(cx + legGap + legW), r(top + 19.2 * u), CLOTH_COLOR);
         }
         if (!hasPenis && !hasVagina) {
-            graphics.drawCenteredString(font, "ни вагины, ни члена", x + w / 2, y + h - 34, 0xFF888888);
+            graphics.drawCenteredString(font, "нет ничего", x + w / 2, y + h - 34, 0xFF888888);
         }
 
         graphics.drawCenteredString(font, stage == 0 ? "Стадия: нет" : "Стадия: " + stage + "/10", x + w / 2, y + h - 24, 0xFFDD88);
@@ -319,14 +319,10 @@ public class EditorScreen extends Screen {
         renderBackground(graphics);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         graphics.drawCenteredString(font,
-                "Объём спермы: ~" + Math.round(previewSperm()) + " • вместимость тела: " + Math.round(previewCapacity())
-                        + " • вагина+член = фута",
+                "Сперма: ~" + Math.round(previewSperm()) + " • Вместимость: " + Math.round(previewCapacity()),
                 width / 2, 19, 0xFFDD88);
         drawPreview(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font,
-                "G — редактор в любой момент • Сохранить → Виолетта рядом в мире",
-                width / 2, height - 10, 0xAAAAAA);
     }
 
     @Override

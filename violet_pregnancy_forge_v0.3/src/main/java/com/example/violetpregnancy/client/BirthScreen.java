@@ -18,7 +18,7 @@ public class BirthScreen extends Screen {
     private int successes = 0;
     private int fails = 0;
     private boolean resolved = false;
-    private String message = "Тужься, когда маркер в зелёной зоне! Нужно 5 успешных схваток.";
+    private String message = "Тужиться в зелёной зоне!";
 
     public BirthScreen(int targetEntityId) {
         super(Component.literal("Ритуал родов"));
@@ -59,7 +59,7 @@ public class BirthScreen extends Screen {
     private void attempt() {
         if (marker >= zoneStart && marker <= zoneStart + zoneWidth) {
             successes++;
-            message = "Схватка прошла! Успешно: " + successes + " / 5";
+            message = "Ок! " + successes + "/5";
             if (successes >= 5) {
                 resolved = true;
                 playSound(SoundEvents.CHICKEN_EGG, 0.9F, 0.7F);
@@ -72,7 +72,7 @@ public class BirthScreen extends Screen {
         } else {
             fails++;
             playSound(SoundEvents.SLIME_SQUISH, 0.5F, 0.6F);
-            message = "Мимо! Ребёнка толкнуло обратно... Промахов: " + fails + " / 3";
+            message = "Мимо! " + fails + "/3";
             if (fails >= 3) {
                 resolved = true;
                 Packets.sendToServer(new Packets.BirthResultPacket(targetEntityId, false));
@@ -109,7 +109,6 @@ public class BirthScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.drawCenteredString(font, title, width / 2, 34, 0xFFBBCC);
-        graphics.drawCenteredString(font, "Ты лёг на кровать/пол. Дыши и тужься в такт схваткам!", width / 2, 52, 0xFFFFFF);
         int barW = 320;
         int x = width / 2 - barW / 2;
         int y = height / 2;
@@ -119,7 +118,7 @@ public class BirthScreen extends Screen {
         int markerX = x + (int) (marker * barW);
         graphics.fill(markerX - 2, y - 4, markerX + 2, y + 24, 0xFFFFFFFF);
         graphics.drawCenteredString(font, message, width / 2, y + 32, 0xFFDD88);
-        graphics.drawCenteredString(font, "Успешно: " + successes + " / 5    •    Промахов: " + fails + " / 3 (3 промаха — откат на стадию 9)",
+        graphics.drawCenteredString(font, "Успешно " + successes + "/5 • Промахи " + fails + "/3",
                 width / 2, y + 46, 0xCFCFCF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }

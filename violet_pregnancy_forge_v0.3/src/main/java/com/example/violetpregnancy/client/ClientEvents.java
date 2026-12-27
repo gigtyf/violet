@@ -47,14 +47,14 @@ public final class ClientEvents {
         if (BIRTH_KEY.consumeClick()) {
             PregnancyCapability.get(mc.player).ifPresent(data -> {
                 if (data.getStage() != 10) {
-                    mc.player.displayClientMessage(Component.literal("Ритуал родов доступен только на стадии 10 (сейчас: " + data.getStage() + ").")
+                    mc.player.displayClientMessage(Component.literal("Нужна стадия 10 (сейчас: " + data.getStage() + ").")
                             .withStyle(ChatFormatting.YELLOW), true);
                     return;
                 }
                 boolean onBed = mc.level != null && mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.RED_BED);
                 boolean onFloor = mc.level != null && !mc.level.getBlockState(mc.player.blockPosition().below()).isAir();
                 if (!onBed && !onFloor) {
-                    mc.player.displayClientMessage(Component.literal("Для родов нужно лечь на кровать или на пол!")
+                    mc.player.displayClientMessage(Component.literal("Ляг на кровать или пол!")
                             .withStyle(ChatFormatting.RED), true);
                     return;
                 }
