@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Small procedural mesh helper: smooth, round body parts (ellipsoids, spherical caps and capsules)
@@ -169,18 +171,19 @@ public final class RoundMesh {
                              float u, float v, float red, float green, float blue, float alpha) {
         Matrix4f m = pose.pose();
         Matrix3f n = pose.normal();
-        float wx = m.m00 * x + m.m10 * y + m.m20 * z + m.m30;
-        float wy = m.m01 * x + m.m11 * y + m.m21 * z + m.m31;
-        float wz = m.m02 * x + m.m12 * y + m.m22 * z + m.m32;
-        float wnx = n.m00 * nx + n.m10 * ny + n.m20 * nz;
-        float wny = n.m01 * nx + n.m11 * ny + n.m21 * nz;
-        float wnz = n.m02 * nx + n.m12 * ny + n.m22 * nz;
-        buf.vertex(wx, wy, wz)
+        Vector4f pos = new Vector4f(x, y, z, 1.0F).mul(m);
+        Vector3f nrm = new Vector3f(nx, ny, nz).mul(n);
+        if (nrm.lengthSquared() > 1.0E-8F) {
+            nrm.normalize();
+        } else {
+            nrm.set(0.0F, 1.0F, 0.0F);
+        }
+        buf.vertex(pos.x, pos.y, pos.z)
                 .color(red, green, blue, alpha)
                 .uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(light)
-                .normal(wnx, wny, wnz)
+                .normal(nrm.x, nrm.y, nrm.z)
                 .endVertex();
     }
 }
