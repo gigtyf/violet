@@ -171,14 +171,10 @@ public final class PosedRenderer {
         return saved;
     }
 
-    /** Hides the vanilla cube head (and the player hat layer) when our smooth head is drawn instead. */
+    /** The vanilla head (player skin face/hair) is always used; our body mesh has no head. Never hides it. */
     public static boolean[] hideHeadParts(HumanoidModel<?> model, boolean hide) {
         boolean hatVisible = model instanceof PlayerModel<?> player && player.hat.visible;
         boolean[] saved = {model.head.visible, hatVisible};
-        if (hide) {
-            model.head.visible = false;
-            if (model instanceof PlayerModel<?> player) player.hat.visible = false;
-        }
         return saved;
     }
 

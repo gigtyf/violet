@@ -428,25 +428,7 @@ public static final class Mesh {
             float n0 = m.nx[v], n1 = m.ny[v], n2 = m.nz[v];
             byte t = m.ptype[v];
             float r = r0, g = g0, b = b0;
-            if (t == 1) {
-                // ---- cube head: painted hair + face ----
-                float dxh = x / 4.0F, dyh = (y + 4.35F) / 4.05F, dzh = z / 4.0F;
-                float dl = len3(dxh, dyh, dzh);
-                if (dl < 1.0E-4F) dl = 1.0F;
-                dxh /= dl;
-                dyh /= dl;
-                dzh /= dl;
-                float hairM = smooth(-0.30F, -0.55F, dyh);
-                hairM = Math.max(hairM, smooth(0.32F, 0.52F, dzh));
-                hairM = Math.max(hairM, smooth(0.78F, 0.90F, Math.abs(dxh)) * (1.0F - smooth(0.28F, 0.48F, dyh)));
-                hairM = clamp01(hairM);
-                if (hairM > 0.01F) {
-                    r += (hr - r) * hairM;
-                    g += (hg - g) * hairM;
-                    b += (hb - b) * hairM;
-                }
-                // face paint removed (user request): blank skin face, hair only
-            } else {
+            {
                 if (m.hasBreast && t == 0) {
                     for (int side = -1; side <= 1; side += 2) {
                         float bx = HER_NIPX * side, by = HER_NIPY;
@@ -741,7 +723,7 @@ private static final Map<String, Mesh> CACHE = new LinkedHashMap<>(32, 0.75F, tr
 
             // ---- head: yaw + pitch around the neck pivot, weighted above the neck ----
             if (p.headYaw != 0.0F || p.headPitch != 0.0F) {
-                float hw = smooth(1.4F, -0.8F, ry);
+                float hw = m.ptype[v] == 1 ? smooth(1.4F, -0.8F, ry) : 0.0F;
                 if (hw > 1.0E-4F) {
                     float hx = rx, hy = ry, hz = rz;
                     float py = -0.6F;
