@@ -26,6 +26,7 @@ public final class PoseRenderer {
     private PoseRenderer() {}
 
     @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onPre(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity entity = event.getEntity();
         PregnancyData data = PregnancyCapability.get(entity).orElse(null);
@@ -37,15 +38,16 @@ public final class PoseRenderer {
             return;
         }
         if (data == null || pose <= 0) return;
-        Object model = event.getRenderer().getModel();
+        LivingEntityRenderer renderer = event.getRenderer();
+        Object model = renderer.getModel();
         if (!(model instanceof HumanoidModel<?> humanoid)) return;
         event.setCanceled(true);
-        ResourceLocation texture = event.getRenderer().getTextureLocation(entity);
+        ResourceLocation texture = renderer.getTextureLocation(entity);
         if (entity instanceof AbstractClientPlayer player && data.undressed) {
             // A posed, undressed player must keep the chosen nude skin instead of the vanilla player skin.
             texture = NudePlayerRenderer.textureFor(data);
         }
-        PosedRenderer.render(entity, event.getRenderer(), humanoid, data.pose,
+        PosedRenderer.render(entity, renderer, humanoid, data.pose,
                 event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), texture);
     }
 }
