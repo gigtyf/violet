@@ -70,9 +70,14 @@ public class EditorScreen extends Screen {
         }
 
         @Override
-        protected void applyValue(double value) {
+        protected void applyValue() {
             if (setter == null) return;
-            setter.accept((int) Math.round(value * 5.0));
+            setter.accept((int) Math.round(this.value * 5.0));
+            updateMessage();
+        }
+
+        /** Public bridge so the outer screen can refresh the caption after a toggle. */
+        void refresh() {
             updateMessage();
         }
     }
@@ -123,7 +128,7 @@ public class EditorScreen extends Screen {
         y += rowH;
         hasPenis = addToggle(ctrlX, y, colW, 18, "Член", () -> hasPenis, () -> {
             hasPenis = !hasPenis;
-            for (IntSlider slider : sliders) slider.updateMessage();
+            for (IntSlider slider : sliders) slider.refresh();
         });
         undressed = addToggle(ctrlX + colW + gap, y, colW, 18, "Раздет", () -> undressed, () -> undressed = !undressed);
         y += rowH;
@@ -193,7 +198,12 @@ public class EditorScreen extends Screen {
         int w = previewW;
         int h = previewH;
         graphics.fill(x, y, x + w, y + h, 0x99101018);
-        graphics.renderOutline(x, y, w, h, 0xFF7C3AED);
+        // Border (four 1px lines) around the preview panel.
+        int border = 0xFF7C3AED;
+        graphics.fill(x, y, x + w, y + 1, border);
+        graphics.fill(x, y + h - 1, x + w, y + h, border);
+        graphics.fill(x, y, x + 1, y + h, border);
+        graphics.fill(x + w - 1, y, x + w, y + h, border);
 
         double u = Math.min((h - 34.0) / 24.0, (w - 10.0) / 13.0);
         if (u <= 0.6) return;

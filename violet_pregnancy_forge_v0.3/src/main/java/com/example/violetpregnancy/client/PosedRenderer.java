@@ -55,7 +55,7 @@ public final class PosedRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
-        float yaw = Mth.rotLerp(partial, entity.yRotO, entity.yRot);
+        float yaw = Mth.rotLerp(partial, entity.yRotO, entity.getYRot());
         float headYaw = Mth.rotLerp(partial, entity.yHeadRotO, entity.yHeadRot);
         float netHeadYaw = headYaw - yaw;
         float headPitch = Mth.lerp(partial, entity.xRotO, entity.getXRot());

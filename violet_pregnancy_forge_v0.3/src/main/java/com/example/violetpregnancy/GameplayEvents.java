@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -49,7 +50,7 @@ public final class GameplayEvents {
         } else if (entity instanceof Zombie || entity instanceof EnderMan) {
             if (!entity.getPersistentData().getBoolean("violet_mob_preset_set")) {
                 entity.getPersistentData().putBoolean("violet_mob_preset_set", true);
-                int roll = entity.getRandom().nextInt(100);
+                int roll = entity.level().getRandom().nextInt(100);
                 int variant = roll < 45 ? 0 : roll < 80 ? 1 : 2;
                 if (entity instanceof LivingEntity living) {
                     int variantCopy = variant;
@@ -274,7 +275,8 @@ public final class GameplayEvents {
         Violetta violetta = ModEntities.VIOLETTA.get().create(level);
         if (violetta == null) return null;
         BlockPos blockPos = BlockPos.containing(pos.x, pos.y, pos.z);
-        violetta.setPos(pos.x, Math.max(pos.y, level.getHeightmapPos(blockPos).getY()), pos.z);
+        int surfaceY = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos).getY();
+        violetta.setPos(pos.x, Math.max(pos.y, surfaceY), pos.z);
         violetta.setYRot(anchor == null ? 0.0F : violetta.getYRot());
         if (anchor != null) violetta.setAnchor(anchor);
         violetta.setCustomName(Component.literal("Виолетта"));
@@ -311,21 +313,21 @@ public final class GameplayEvents {
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("violet")
                 .then(Commands.literal("editor").executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         Packets.sendToPlayer(player, new Packets.OpenEditorPacket());
                         return 1;
                     }
                     return 0;
                 }))
                 .then(Commands.literal("spawnvioletta").executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         spawnVioletta(player.serverLevel(), player.position().add(player.getLookAngle().scale(3.0)).add(0.0, 0.5, 0.0), player.getUUID());
                         return 1;
                     }
                     return 0;
                 }))
                 .then(Commands.literal("resetpregnancy").executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         PregnancyCapability.get(player).ifPresent(data -> {
                             data.fertilized = false;
                             data.progress = 0.0;
@@ -343,7 +345,7 @@ public final class GameplayEvents {
                     return 0;
                 }))
                 .then(Commands.literal("setstage").then(Commands.argument("stage", IntegerArgumentType.integer(0, 10)).executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         int stage = IntegerArgumentType.getInteger(source, "stage");
                         PregnancyCapability.get(player).ifPresent(data -> {
                             data.fertilized = stage > 0;
@@ -358,7 +360,7 @@ public final class GameplayEvents {
                     return 0;
                 })))
                 .then(Commands.literal("testzombie").executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         ServerLevel level = player.serverLevel();
                         Zombie zombie = new Zombie(level);
                         Vec3 pos = player.position().add(player.getLookAngle().scale(3.0));
@@ -372,9 +374,9 @@ public final class GameplayEvents {
                     return 0;
                 }))
                 .then(Commands.literal("testenderman").executes(source -> {
-                    if (source.getEntity() instanceof ServerPlayer player) {
+                    if (source.getSource().getEntity() instanceof ServerPlayer player) {
                         ServerLevel level = player.serverLevel();
-                        EnderMan enderman = new EnderMan(level);
+                        EnderMan enderman = new EnderMan(EntityType.ENDERMAN, level);
                         Vec3 pos = player.position().add(player.getLookAngle().scale(3.0));
                         enderman.setPos(pos.x, pos.y, pos.z);
                         enderman.setYRot(player.getYRot());

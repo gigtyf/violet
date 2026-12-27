@@ -3,6 +3,7 @@ package com.example.violetpregnancy.client;
 import com.example.violetpregnancy.ModEntities;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -21,7 +22,7 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(BodyFeaturesLayer.LAYER, BodyFeaturesLayer::define);
+        event.registerLayerDefinition(BodyFeaturesLayer.LAYER, BodyFeatures::define);
     }
 
     @SubscribeEvent
@@ -30,18 +31,18 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({"deprecation", "unchecked", "rawtypes"})
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         ModelPart root = event.getContext().bakeLayer(BodyFeaturesLayer.LAYER);
         for (String skin : event.getSkins()) {
-            Object renderer = event.getPlayerSkin(skin);
+            Object renderer = event.getSkin(skin);
             addTo(renderer, root);
         }
-        Object zombie = event.getEntityRenderer(EntityType.ZOMBIE);
+        Object zombie = event.getRenderer(EntityType.ZOMBIE);
         addTo(zombie, root);
-        Object enderman = event.getEntityRenderer(EntityType.ENDERMAN);
+        Object enderman = event.getRenderer(EntityType.ENDERMAN);
         addTo(enderman, root);
-        Object violetta = event.getEntityRenderer(ModEntities.VIOLETTA.get());
+        Object violetta = event.getRenderer(ModEntities.VIOLETTA.get());
         addTo(violetta, root);
         // Replacement renderer used in "раздет" mode (draws the player with the nude skin).
         NudePlayerRenderer.install(new NudePlayerRenderer(event.getContext()));
@@ -49,8 +50,10 @@ public final class ClientModEvents {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void addTo(Object renderer, ModelPart root) {
-        if (renderer instanceof LivingEntityRenderer living) {
-            living.addLayer(new BodyFeaturesLayer(living, root));
+        if (renderer instanceof LivingEntityRenderer) {
+            LivingEntityRenderer living = (LivingEntityRenderer) renderer;
+            RenderLayer layer = new BodyFeaturesLayer(living, root);
+            living.addLayer(layer);
         }
     }
 }

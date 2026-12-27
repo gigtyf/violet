@@ -49,7 +49,8 @@ public class Violetta extends PathfinderMob {
         }
         ServerPlayer nearest = null;
         double best = 64.0 * 64.0;
-        for (ServerPlayer player : level().players()) {
+        for (Player candidate : level().players()) {
+            if (!(candidate instanceof ServerPlayer player)) continue;
             double d = distanceToSqr(player);
             if (d < best) { best = d; nearest = player; }
         }
@@ -94,7 +95,8 @@ public class Violetta extends PathfinderMob {
 
             if (player.level() != level() && player.level() instanceof ServerLevel targetLevel && teleportCooldown == 0) {
                 teleportCooldown = 100;
-                teleportTo(targetLevel, player.getX() + 1.5, player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+                teleportTo(targetLevel, player.getX() + 1.5, player.getY(), player.getZ(),
+                        java.util.Collections.emptySet(), player.getYRot(), player.getXRot());
                 navigation.stop();
                 return;
             }

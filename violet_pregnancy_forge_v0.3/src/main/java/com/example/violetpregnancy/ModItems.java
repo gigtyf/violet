@@ -57,10 +57,10 @@ public final class ModItems {
             if (level.isClientSide()) {
                 return InteractionResultHolder.sidedSuccess(stack, true);
             }
-            if (!(player instanceof ServerPlayer serverPlayer) || !(player instanceof LivingEntity living)) {
+            if (!(player instanceof ServerPlayer serverPlayer)) {
                 return InteractionResultHolder.pass(stack);
             }
-            PregnancyCapability.get(living).ifPresent(data -> {
+            PregnancyCapability.get(serverPlayer).ifPresent(data -> {
                 switch (kind) {
                     case TEST -> {
                         if (data.getStage() == 0) {
