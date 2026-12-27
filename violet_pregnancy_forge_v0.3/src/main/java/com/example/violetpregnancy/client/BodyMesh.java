@@ -185,6 +185,7 @@ private static float smin(float a, float b, float k) {
     // ------------------------------------------------------------------ her-model build
 
     private static final float HER_BX = 2.45F, HER_BY = 2.05F, HER_BZ = -2.6F;
+    private static final float HER_NIPX = 2.67F, HER_NIPY = 3.65F, HER_NIPZ = -5.35F;
     private static final float HER_BUX = 2.55F, HER_BUY = 11.3F, HER_BUZ = 1.1F;
     private static final float HER_BEY = 9.3F, HER_BEZ = -1.0F;
     private static final float HER_BERX = 3.0F, HER_BERY = 3.0F, HER_BERZ = 2.6F;
@@ -210,7 +211,7 @@ private static float smin(float a, float b, float k) {
             if (balls > 0) {
                 float bsc = 0.45F + balls * 0.26F;
                 ballsX = 0.34F + 0.55F * bsc;
-                ballsY = 12.25F + 0.12F * bsc;
+                ballsY = 12.9F + 0.12F * bsc;
                 ballsR = 0.82F * bsc;
                 hasBalls = true;
             }
@@ -265,15 +266,15 @@ private static float smin(float a, float b, float k) {
             if (male) {
                 b.tag = 5;
                 final float pr = penRad, pl = penLen;
-                b.part(0.0F, 11.05F + pl / 2, -1.65F, () -> b.capsule(0.0F, 11.05F, -1.65F, 0.0F, 11.05F + pl * 0.72F, -1.65F, pr * 1.02F, pr * 0.94F, 6, 12));
-                b.part(0.0F, 11.05F + pl * 0.86F, -1.65F, () -> b.capsule(0.0F, 11.05F + pl * 0.72F, -1.65F, 0.0F, 11.05F + pl, -1.65F, pr * 0.94F, pr * 0.86F, 4, 12));
-                b.part(0.0F, 11.05F + pl + pr * 0.3F, -1.65F, () -> b.ellipsoid(0.0F, 11.05F + pl + pr * 0.3F, -1.65F, pr * 1.08F, pr * 1.25F, pr * 1.08F, 9, 12));
+                b.part(0.0F, 12.3F + pl / 2, -1.95F, () -> b.capsule(0.0F, 12.3F, -1.95F, 0.0F, 12.3F + pl * 0.72F, -1.95F, pr * 1.02F, pr * 0.94F, 6, 12));
+                b.part(0.0F, 12.3F + pl * 0.86F, -1.95F, () -> b.capsule(0.0F, 12.3F + pl * 0.72F, -1.95F, 0.0F, 12.3F + pl, -1.95F, pr * 0.94F, pr * 0.86F, 4, 12));
+                b.part(0.0F, 12.3F + pl + pr * 0.3F, -1.95F, () -> b.ellipsoid(0.0F, 12.3F + pl + pr * 0.3F, -1.95F, pr * 0.95F, pr * 1.05F, pr * 0.95F, 9, 12));
                 if (hasBalls) {
                     b.tag = 4;
                     for (int i = 0; i < 2; i++) {
                         final float cx = ballsX * (i == 0 ? -1.0F : 1.0F);
                         final float fy = ballsY, fr = ballsR;
-                        b.part(cx, fy, -0.95F, () -> b.ellipsoid(cx, fy, -0.95F, fr * 0.95F, fr, fr, 10, 14));
+                        b.part(cx, fy, -1.9F, () -> b.ellipsoid(cx, fy, -1.9F, fr * 0.95F, fr, fr, 10, 14));
                     }
                 }
             }
@@ -352,9 +353,9 @@ private static float smin(float a, float b, float k) {
         m.beRy = hasBelly ? HER_BERY : 0.0F;
         m.beRz = hasBelly ? HER_BERZ : 0.0F;
         m.buX = HER_BUX; m.buY = HER_BUY; m.buZ = HER_BUZ;
-        m.penX = 0.0F; m.penY = 11.05F; m.penZ = -1.65F; m.penLen = penLen; m.penRad = penRad;
+        m.penX = 0.0F; m.penY = 12.3F; m.penZ = -1.95F; m.penLen = penLen; m.penRad = penRad;
         m.armPX = 4.0F; m.armPY = 1.55F;
-        m.legPX = 2.0F; m.legPY = 12.0F;
+        m.legPX = 2.65F; m.legPY = 12.0F;
 
         computeColors(m, tr, tg, tb, hr, hg, hb, expr, clothed);
         return m;
@@ -444,52 +445,12 @@ public static final class Mesh {
                     g += (hg - g) * hairM;
                     b += (hb - b) * hairM;
                 }
-                float faceM = clamp01(1.0F - hairM) * smooth(0.45F, -0.15F, dzh);
-                if (faceM > 0.01F) {
-                    float ax = Math.abs(x);
-                    float blushAmt = expr == 2 ? 0.8F : expr == 1 ? 0.5F : 0.32F;
-                    float qx1 = (ax - 2.3F) / 0.95F, qy1 = (y + 3.45F) / 0.7F;
-                    float bl = clamp01(1.0F - (float) Math.sqrt(qx1 * qx1 + qy1 * qy1)) * blushAmt * faceM;
-                    if (bl > 0.0F) {
-                        r += (1.0F - r) * bl * 0.5F;
-                        g += (tg * 0.66F - g) * bl * 0.45F;
-                        b += (tb * 0.68F - b) * bl * 0.45F;
-                    }
-                    if (ax > 0.85F && ax < 2.75F && y > -6.55F && y < -5.85F) {
-                        float bw = 0.9F * faceM;
-                        r += (hr * 0.6F - r) * bw;
-                        g += (hg * 0.6F - g) * bw;
-                        b += (hb * 0.6F - b) * bw;
-                    }
-                    if (ax > 0.85F && ax < 2.75F && y > -5.75F && y < -4.25F) {
-                        float ew = (expr == 1 ? 0.55F : 1.0F) * faceM;
-                        r += (0.07F - r) * ew;
-                        g += (0.05F - g) * ew;
-                        b += (0.05F - b) * ew;
-                    }
-                    if (Math.abs(ax - 1.45F) < 0.55F && Math.abs(y + 4.95F) < 0.55F) {
-                        float gw = 0.85F * faceM;
-                        r += (0.95F - r) * gw;
-                        g += (0.94F - g) * gw;
-                        b += (0.92F - b) * gw;
-                    }
-                    boolean inMouth = false;
-                    float mMix = 0.92F, mR = 0.42F, mG = 0.16F, mB = 0.20F;
-                    if (expr == 0) inMouth = ax < 0.55F && y > -2.45F && y < -1.95F;
-                    if (expr == 1) { inMouth = ax < 0.5F && y > -2.65F && y < -1.55F; mMix = 0.98F; mR = 0.30F; mG = 0.10F; mB = 0.14F; }
-                    if (expr == 2) { inMouth = ax < 0.35F && y > -2.35F && y < -1.95F; mMix = 0.95F; }
-                    if (inMouth) {
-                        float mo = mMix * faceM;
-                        r += (mR - r) * mo;
-                        g += (mG - g) * mo;
-                        b += (mB - b) * mo;
-                    }
-                }
+                // face paint removed (user request): blank skin face, hair only
             } else {
                 if (m.hasBreast && t == 0) {
                     for (int side = -1; side <= 1; side += 2) {
-                        float bx = m.bX * side, by = m.bY + 0.35F;
-                        float bz = m.bZ - 2.35F;
+                        float bx = HER_NIPX * side, by = HER_NIPY;
+                        float bz = HER_NIPZ;
                         float ddx2 = (x - bx) / 0.95F, ddy2 = (y - by) / 1.25F, ddz2 = (z - bz) / 0.95F;
                         float d = (float) Math.sqrt(ddx2 * ddx2 + ddy2 * ddy2 + ddz2 * ddz2);
                         float are = 0.62F * Math.max(0.55F, m.bs * 0.85F);
@@ -499,7 +460,7 @@ public static final class Mesh {
                             g += (tg * 0.85F - g) * ar;
                             b += (tb * 0.85F - b) * ar;
                         }
-                        float nip = clamp01(1.0F - (d - 0.16F) / 0.22F) * 0.8F;
+                        float nip = clamp01(1.0F - (d - 0.18F) / 0.24F) * 0.9F;
                         if (nip > 0.0F) {
                             r += (tr * 0.94F - r) * nip;
                             g += (tg * 0.78F - g) * nip;
@@ -526,7 +487,7 @@ public static final class Mesh {
                 }
                 if (m.hasPen && t == 6 && m.penLen > 0.01F) {
                     float tt = clamp((y - m.penY) / m.penLen, 0.0F, 1.0F);
-                    float gl = smooth(0.80F, 0.97F, tt);
+                    float gl = smooth(0.80F, 0.97F, tt) * 0.65F;
                     if (gl > 0.0F) {
                         r += (tr * 0.97F - r) * gl;
                         g += (tg * 0.76F - g) * gl;
