@@ -435,10 +435,9 @@ public static final class Mesh {
                 dxh /= dl;
                 dyh /= dl;
                 dzh /= dl;
-                float hairM = smooth(0.05F, -0.42F, dyh);
-                hairM = Math.max(hairM, smooth(0.30F, 0.62F, dzh));
-                hairM = Math.max(hairM, smooth(-0.40F, -0.75F, dyh) * smooth(0.10F, -0.45F, dzh));
-                hairM = Math.max(hairM, smooth(0.72F, 0.92F, Math.abs(dxh)) * (1.0F - smooth(0.30F, 0.58F, dyh)));
+                float hairM = smooth(-0.30F, -0.55F, dyh);
+                hairM = Math.max(hairM, smooth(0.32F, 0.52F, dzh));
+                hairM = Math.max(hairM, smooth(0.78F, 0.90F, Math.abs(dxh)) * (1.0F - smooth(0.28F, 0.48F, dyh)));
                 hairM = clamp01(hairM);
                 if (hairM > 0.01F) {
                     r += (hr - r) * hairM;
@@ -447,35 +446,40 @@ public static final class Mesh {
                 }
                 float faceM = clamp01(1.0F - hairM) * smooth(0.45F, -0.15F, dzh);
                 if (faceM > 0.01F) {
-                    float blushAmt = expr == 2 ? 1.0F : expr == 1 ? 0.65F : 0.45F;
-                    float qx1 = (Math.abs(x) - 2.15F) / 1.0F, qy1 = (y + 3.35F) / 0.72F;
+                    float ax = Math.abs(x);
+                    float blushAmt = expr == 2 ? 0.8F : expr == 1 ? 0.5F : 0.32F;
+                    float qx1 = (ax - 2.3F) / 0.95F, qy1 = (y + 3.45F) / 0.7F;
                     float bl = clamp01(1.0F - (float) Math.sqrt(qx1 * qx1 + qy1 * qy1)) * blushAmt * faceM;
                     if (bl > 0.0F) {
-                        r += (1.0F - r) * bl * 0.55F;
-                        g += (tg * 0.62F - g) * bl * 0.5F;
-                        b += (tb * 0.66F - b) * bl * 0.5F;
+                        r += (1.0F - r) * bl * 0.5F;
+                        g += (tg * 0.66F - g) * bl * 0.45F;
+                        b += (tb * 0.68F - b) * bl * 0.45F;
                     }
-                    float qx2 = (Math.abs(x) - 1.45F) / 0.95F, qy2 = (y + 4.55F) / 0.65F;
-                    float eye = clamp01(1.0F - (float) Math.sqrt(qx2 * qx2 + qy2 * qy2)) * (expr == 1 ? 0.55F : 1.0F) * faceM;
-                    if (eye > 0.0F) {
-                        r += (0.06F - r) * eye;
-                        g += (0.045F - g) * eye;
-                        b += (0.045F - b) * eye;
+                    if (ax > 0.85F && ax < 2.75F && y > -6.55F && y < -5.85F) {
+                        float bw = 0.9F * faceM;
+                        r += (hr * 0.6F - r) * bw;
+                        g += (hg * 0.6F - g) * bw;
+                        b += (hb * 0.6F - b) * bw;
                     }
-                    float qx3 = (Math.abs(x) - 1.45F) / 1.05F, qy3 = (y + 5.55F) / 0.26F;
-                    float brow = clamp01(1.0F - (float) Math.sqrt(qx3 * qx3 + qy3 * qy3)) * 0.85F * faceM;
-                    if (brow > 0.0F) {
-                        r += (hr * 0.55F - r) * brow;
-                        g += (hg * 0.55F - g) * brow;
-                        b += (hb * 0.55F - b) * brow;
+                    if (ax > 0.85F && ax < 2.75F && y > -5.75F && y < -4.25F) {
+                        float ew = (expr == 1 ? 0.55F : 1.0F) * faceM;
+                        r += (0.07F - r) * ew;
+                        g += (0.05F - g) * ew;
+                        b += (0.05F - b) * ew;
                     }
-                    float mr = 0.62F, myv = 0.30F, mMix = 0.92F;
-                    float mR = 0.42F, mG = 0.16F, mB = 0.20F;
-                    if (expr == 1) { mr = 0.52F; myv = 0.60F; mMix = 0.98F; mR = 0.30F; mG = 0.10F; mB = 0.14F; }
-                    if (expr == 2) { mr = 0.40F; myv = 0.40F; mMix = 0.95F; }
-                    float qx4 = x / mr, qy4 = (y + 2.05F) / myv;
-                    float mo = clamp01(1.0F - (float) Math.sqrt(qx4 * qx4 + qy4 * qy4)) * mMix * faceM;
-                    if (mo > 0.0F) {
+                    if (Math.abs(ax - 1.45F) < 0.55F && Math.abs(y + 4.95F) < 0.55F) {
+                        float gw = 0.85F * faceM;
+                        r += (0.95F - r) * gw;
+                        g += (0.94F - g) * gw;
+                        b += (0.92F - b) * gw;
+                    }
+                    boolean inMouth = false;
+                    float mMix = 0.92F, mR = 0.42F, mG = 0.16F, mB = 0.20F;
+                    if (expr == 0) inMouth = ax < 0.55F && y > -2.45F && y < -1.95F;
+                    if (expr == 1) { inMouth = ax < 0.5F && y > -2.65F && y < -1.55F; mMix = 0.98F; mR = 0.30F; mG = 0.10F; mB = 0.14F; }
+                    if (expr == 2) { inMouth = ax < 0.35F && y > -2.35F && y < -1.95F; mMix = 0.95F; }
+                    if (inMouth) {
+                        float mo = mMix * faceM;
                         r += (mR - r) * mo;
                         g += (mG - g) * mo;
                         b += (mB - b) * mo;
@@ -486,19 +490,20 @@ public static final class Mesh {
                     for (int side = -1; side <= 1; side += 2) {
                         float bx = m.bX * side, by = m.bY + 0.35F;
                         float bz = m.bZ - 2.35F;
-                        float d = len3(x - bx, y - by, z - bz);
-                        float are = 0.55F * Math.max(0.55F, m.bs * 0.9F);
-                        float ar = clamp01(1.0F - (d - are * 0.75F) / (are * 0.55F));
+                        float ddx2 = (x - bx) / 0.95F, ddy2 = (y - by) / 1.25F, ddz2 = (z - bz) / 0.95F;
+                        float d = (float) Math.sqrt(ddx2 * ddx2 + ddy2 * ddy2 + ddz2 * ddz2);
+                        float are = 0.62F * Math.max(0.55F, m.bs * 0.85F);
+                        float ar = clamp01(1.0F - (d - are * 0.8F) / (are * 0.5F)) * 0.55F;
                         if (ar > 0.0F) {
                             r += (tr * 0.97F - r) * ar;
-                            g += (tg * 0.82F - g) * ar;
-                            b += (tb * 0.82F - b) * ar;
+                            g += (tg * 0.85F - g) * ar;
+                            b += (tb * 0.85F - b) * ar;
                         }
-                        float nip = clamp01(1.0F - (d - 0.32F) / 0.36F);
+                        float nip = clamp01(1.0F - (d - 0.16F) / 0.22F) * 0.8F;
                         if (nip > 0.0F) {
-                            r += (tr * 0.93F - r) * nip;
-                            g += (tg * 0.74F - g) * nip;
-                            b += (tb * 0.76F - b) * nip;
+                            r += (tr * 0.94F - r) * nip;
+                            g += (tg * 0.78F - g) * nip;
+                            b += (tb * 0.80F - b) * nip;
                         }
                     }
                 }
