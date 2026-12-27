@@ -146,12 +146,12 @@ public final class BodyPhysics {
 
         // Solid block / floor collisions (real contact): the part is pushed out and its velocity stops.
         if (Math.abs(lean) < 0.9) {
-            collide(entity, st, BREAST_L, new Vec3(-1.6, 4.3, -2.8), 1.9, right, front);
-            collide(entity, st, BREAST_R, new Vec3(1.6, 4.3, -2.8), 1.9, right, front);
-            collide(entity, st, BELLY, new Vec3(0.0, 9.8, -3.2), 2.6, right, front);
-            collide(entity, st, BUTT_L, new Vec3(-2.2, 11.0, 3.2), 2.2, right, front);
-            collide(entity, st, BUTT_R, new Vec3(2.2, 11.0, 3.2), 2.2, right, front);
-            collide(entity, st, BALLS, new Vec3(0.0, 12.5, -2.0), 1.6, right, front);
+            collide(entity, st, BREAST_L, new Vec3(-2.45, 2.1, -3.6), 2.3, right, front);
+            collide(entity, st, BREAST_R, new Vec3(2.45, 2.1, -3.6), 2.3, right, front);
+            collide(entity, st, BELLY, new Vec3(0.0, 9.5, -3.0), 2.8, right, front);
+            collide(entity, st, BUTT_L, new Vec3(-2.55, 11.3, 2.6), 2.3, right, front);
+            collide(entity, st, BUTT_R, new Vec3(2.55, 11.3, 2.6), 2.3, right, front);
+            collide(entity, st, BALLS, new Vec3(0.0, 12.6, -2.2), 1.7, right, front);
         }
 
         // Penis pendulum (stiffness is provided by the renderer through erection).
