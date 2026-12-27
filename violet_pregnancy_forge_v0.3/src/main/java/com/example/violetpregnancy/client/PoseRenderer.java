@@ -50,7 +50,12 @@ public final class PoseRenderer {
                 && BodyFeatures.useOwnBody(entity, data)) {
             LivingEntityRenderer renderer = event.getRenderer();
             if (renderer.getModel() instanceof HumanoidModel<?> humanoid) {
-                HIDDEN_PARTS.put(entity.getId(), PosedRenderer.hideBodyParts(humanoid, true));
+                boolean[] bodySaved = PosedRenderer.hideBodyParts(humanoid, true);
+                boolean[] headSaved = PosedRenderer.hideHeadParts(humanoid, true);
+                boolean[] both = new boolean[7];
+                System.arraycopy(bodySaved, 0, both, 0, Math.min(bodySaved.length, 5));
+                if (headSaved.length > 1) { both[5] = headSaved[0]; both[6] = headSaved[1]; }
+                HIDDEN_PARTS.put(entity.getId(), both);
             }
             return;
         }
@@ -75,6 +80,9 @@ public final class PoseRenderer {
         if (saved == null) return;
         if (event.getRenderer().getModel() instanceof HumanoidModel<?> humanoid) {
             PosedRenderer.restoreBodyParts(humanoid, saved);
+            if (saved.length >= 7) {
+                PosedRenderer.restoreHeadParts(humanoid, new boolean[]{saved[5], saved[6]});
+            }
         }
     }
 }

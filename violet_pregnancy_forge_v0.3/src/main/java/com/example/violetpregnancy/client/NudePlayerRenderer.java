@@ -71,10 +71,12 @@ public class NudePlayerRenderer extends LivingEntityRenderer<AbstractClientPlaye
         // Own rigged body is drawn by BodyFeaturesLayer, so hide the vanilla body cubes (head/hat stay).
         PlayerModel<AbstractClientPlayer> m = this.getModel();
         boolean[] saved = PosedRenderer.hideBodyParts(m, true);
+        boolean[] savedHead = PosedRenderer.hideHeadParts(m, true);
         try {
             super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         } finally {
             PosedRenderer.restoreBodyParts(m, saved);
+            PosedRenderer.restoreHeadParts(m, savedHead);
         }
     }
 

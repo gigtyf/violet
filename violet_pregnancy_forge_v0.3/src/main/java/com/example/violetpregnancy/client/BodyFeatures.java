@@ -292,4 +292,19 @@ public class BodyFeatures {
         if (entity instanceof Violetta) return new float[]{0.64F, 0.58F, 0.80F};
         return new float[]{0.93F, 0.74F, 0.62F};
     }
+
+    /** Hair colour for the smooth head: by player skin tone (redhead/blonde/brown), Violetta pink, mobs dark. */
+    public static float[] hairTint(LivingEntity entity, PregnancyData data) {
+        if (entity instanceof Player) {
+            int tone = Math.floorMod(data.skinTone, PLAYER_TINTS.length);
+            if (tone == 0) return new float[]{0.55F, 0.25F, 0.12F};
+            if (tone == 1) return new float[]{0.85F, 0.70F, 0.35F};
+            return new float[]{0.35F, 0.22F, 0.12F};
+        }
+        if (entity instanceof Violetta) return new float[]{0.75F, 0.30F, 0.70F};
+        if (entity instanceof Zombie) return data != null && data.variant == 1
+                ? new float[]{0.15F, 0.12F, 0.10F} : new float[]{0.20F, 0.25F, 0.15F};
+        if (entity instanceof EnderMan) return new float[]{0.06F, 0.06F, 0.10F};
+        return new float[]{0.40F, 0.25F, 0.15F};
+    }
 }

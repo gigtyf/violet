@@ -43,6 +43,8 @@ public final class RiggedBody {
                               PregnancyData data, HumanoidModel<?> model, double partial, double lean) {
         if (model == null) return;
         float[] skin = BodyFeatures.skinTint(entity, data);
+        float[] hair = BodyFeatures.hairTint(entity, data);
+        int expr = (data.pose > 0 || data.lust > 55) ? 1 : (data.lust > 25 ? 2 : 0);
         double tsec = (entity.tickCount + partial) / 20.0;
         BodyPhysics.State st = BodyPhysics.simulate(entity, partial, lean, tsec);
 
@@ -50,7 +52,8 @@ public final class RiggedBody {
         int stage = data.getStage();
         float bs2 = bellySize(data, stage);
         BodyMesh.Mesh mesh = BodyMesh.get(data.bust, data.hips, data.lactating, bs2, clothed,
-                data.hasPenis, data.penisLength, data.penisGirth, data.balls, skin[0], skin[1], skin[2]);
+                data.hasPenis, data.penisLength, data.penisGirth, data.balls, skin[0], skin[1], skin[2],
+                hair[0], hair[1], hair[2], expr);
         if (mesh == null) return;
 
         // ---- physics + limb pose -> per-vertex deformation ----
@@ -80,6 +83,8 @@ public final class RiggedBody {
         p.armLz = armL != null ? armL.zRot : 0.0F;
         p.legRz = legR != null ? legR.zRot : 0.0F;
         p.legLz = legL != null ? legL.zRot : 0.0F;
+        p.headYaw = model.head != null ? -model.head.yRot : 0.0F;
+        p.headPitch = model.head != null ? model.head.xRot : 0.0F;
 
         BodyMesh.deformAll(mesh, p);
 

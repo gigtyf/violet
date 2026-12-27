@@ -24,10 +24,12 @@ public class ViolettaRenderer extends LivingEntityRenderer<Violetta, HumanoidMod
         // Violetta always uses the own rigged body (purple nude skin + removable hoodie/pants/panties/bra).
         HumanoidModel<Violetta> m = this.getModel();
         boolean[] saved = PosedRenderer.hideBodyParts(m, true);
+        boolean[] savedHead = PosedRenderer.hideHeadParts(m, true);
         try {
             super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         } finally {
             PosedRenderer.restoreBodyParts(m, saved);
+            PosedRenderer.restoreHeadParts(m, savedHead);
         }
     }
 

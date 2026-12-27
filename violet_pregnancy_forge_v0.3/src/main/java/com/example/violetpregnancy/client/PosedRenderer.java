@@ -130,6 +130,7 @@ public final class PosedRenderer {
         PregnancyData data = PregnancyCapability.get(entity).orElse(null);
         boolean ownBody = data != null && BodyFeatures.useOwnBody(entity, data);
         boolean[] saved = hideBodyParts(humanoid, ownBody);
+        boolean[] savedHead = hideHeadParts(humanoid, ownBody);
         try {
             model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
             if (ownBody) {
@@ -142,6 +143,7 @@ public final class PosedRenderer {
             }
         } finally {
             restoreBodyParts(humanoid, saved);
+            restoreHeadParts(humanoid, savedHead);
         }
         poseStack.popPose();
     }
@@ -167,6 +169,23 @@ public final class PosedRenderer {
             }
         }
         return saved;
+    }
+
+    /** Hides the vanilla cube head (and the player hat layer) when our smooth head is drawn instead. */
+    public static boolean[] hideHeadParts(HumanoidModel<?> model, boolean hide) {
+        boolean hatVisible = model instanceof PlayerModel<?> player && player.hat.visible;
+        boolean[] saved = {model.head.visible, hatVisible};
+        if (hide) {
+            model.head.visible = false;
+            if (model instanceof PlayerModel<?> player) player.hat.visible = false;
+        }
+        return saved;
+    }
+
+    public static void restoreHeadParts(HumanoidModel<?> model, boolean[] saved) {
+        if (saved == null || saved.length < 2) return;
+        model.head.visible = saved[0];
+        if (model instanceof PlayerModel<?> player) player.hat.visible = saved[1];
     }
 
     public static void restoreBodyParts(HumanoidModel<?> model, boolean[] saved) {

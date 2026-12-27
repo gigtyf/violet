@@ -82,9 +82,11 @@ public final class ClientEvents {
         if (!right && !mc.player.getOffhandItem().isEmpty()) return;
 
         float[] skin = BodyFeatures.skinTint(mc.player, data);
+        float[] hair = BodyFeatures.hairTint(mc.player, data);
         BodyMesh.Mesh mesh = BodyMesh.get(data.bust, data.hips, data.lactating,
                 RiggedBody.bellySize(data, data.getStage()), false,
-                data.hasPenis, data.penisLength, data.penisGirth, data.balls, skin[0], skin[1], skin[2]);
+                data.hasPenis, data.penisLength, data.penisGirth, data.balls, skin[0], skin[1], skin[2],
+                hair[0], hair[1], hair[2], 0);
         if (mesh == null) return;
         BodyMesh.deformAll(mesh, FP_POSE);
 
