@@ -184,10 +184,10 @@ private static float smin(float a, float b, float k) {
 
     // ------------------------------------------------------------------ her-model build
 
-    private static final float HER_BX = 2.45F, HER_BY = 2.05F, HER_BZ = -2.6F;
-    private static final float HER_NIPX = 2.67F, HER_NIPY = 3.65F, HER_NIPZ = -5.35F;
-    private static final float HER_BUX = 2.55F, HER_BUY = 11.3F, HER_BUZ = 1.1F;
-    private static final float HER_BEY = 9.3F, HER_BEZ = -1.0F;
+    private static final float HER_BX = 1.7F, HER_BY = 3.6F, HER_BZ = -1.8F;
+    private static final float HER_NIPX = 1.7F, HER_NIPY = 4.0F, HER_NIPZ = -3.35F;
+    private static final float HER_BUX = 1.75F, HER_BUY = 9.9F, HER_BUZ = 1.6F;
+    private static final float HER_BEY = 8.8F, HER_BEZ = -0.9F;
     private static final float HER_BERX = 3.0F, HER_BERY = 3.0F, HER_BERZ = 2.6F;
 
     private static float gauss(float x, float y, float z, float cx, float cy, float cz, float r) {
@@ -211,7 +211,7 @@ private static float smin(float a, float b, float k) {
             if (balls > 0) {
                 float bsc = 0.45F + balls * 0.26F;
                 ballsX = 0.34F + 0.55F * bsc;
-                ballsY = 12.9F + 0.12F * bsc;
+                ballsY = 12.55F + 0.12F * bsc;
                 ballsR = 0.82F * bsc;
                 hasBalls = true;
             }
@@ -243,7 +243,7 @@ private static float smin(float a, float b, float k) {
                         + ((y - HER_BEY) / HER_BERY) * ((y - HER_BEY) / HER_BERY)
                         + ((z - HER_BEZ) / HER_BERZ) * ((z - HER_BEZ) / HER_BERZ));
                 be = clamp01(1.6F - bd) * smooth(1.0F, -0.5F, z) * bellyScale;
-                hip = gauss(x, y, z, 3.6F * sx, 10.8F, 0.2F, 2.4F);
+                hip = gauss(x, y, z, 4.0F * sx, 10.2F, 0.2F, 2.4F);
             }
             // slider shape offsets (bust / hips / pregnancy belly)
             if (b > 0.001F && bust != 2) z -= b * (bust - 2) * (bust < 2 ? 1.3F : 0.85F);
@@ -266,15 +266,15 @@ private static float smin(float a, float b, float k) {
             if (male) {
                 b.tag = 5;
                 final float pr = penRad, pl = penLen;
-                b.part(0.0F, 12.3F + pl / 2, -1.95F, () -> b.capsule(0.0F, 12.3F, -1.95F, 0.0F, 12.3F + pl * 0.72F, -1.95F, pr * 1.02F, pr * 0.94F, 6, 12));
-                b.part(0.0F, 12.3F + pl * 0.86F, -1.95F, () -> b.capsule(0.0F, 12.3F + pl * 0.72F, -1.95F, 0.0F, 12.3F + pl, -1.95F, pr * 0.94F, pr * 0.86F, 4, 12));
-                b.part(0.0F, 12.3F + pl + pr * 0.3F, -1.95F, () -> b.ellipsoid(0.0F, 12.3F + pl + pr * 0.3F, -1.95F, pr * 0.95F, pr * 1.05F, pr * 0.95F, 9, 12));
+                b.part(0.0F, 11.7F + pl / 2, -1.0F, () -> b.capsule(0.0F, 11.7F, -1.0F, 0.0F, 11.7F + pl * 0.72F, -1.0F, pr * 1.02F, pr * 0.94F, 6, 12));
+                b.part(0.0F, 11.7F + pl * 0.86F, -1.0F, () -> b.capsule(0.0F, 11.7F + pl * 0.72F, -1.0F, 0.0F, 11.7F + pl, -1.0F, pr * 0.94F, pr * 0.86F, 4, 12));
+                b.part(0.0F, 11.7F + pl + pr * 0.3F, -1.0F, () -> b.ellipsoid(0.0F, 11.7F + pl + pr * 0.3F, -1.0F, pr * 0.95F, pr * 1.05F, pr * 0.95F, 9, 12));
                 if (hasBalls) {
                     b.tag = 4;
                     for (int i = 0; i < 2; i++) {
                         final float cx = ballsX * (i == 0 ? -1.0F : 1.0F);
                         final float fy = ballsY, fr = ballsR;
-                        b.part(cx, fy, -1.9F, () -> b.ellipsoid(cx, fy, -1.9F, fr * 0.95F, fr, fr, 10, 14));
+                        b.part(cx, fy, -1.3F, () -> b.ellipsoid(cx, fy, -1.3F, fr * 0.95F, fr, fr, 10, 14));
                     }
                 }
             }
@@ -345,7 +345,7 @@ private static float smin(float a, float b, float k) {
         m.hasPen = male;
         m.hasBalls = hasBalls;
         m.bs = bs;
-        m.bX = HER_BX; m.bY = HER_BY; m.bZ = HER_BZ; m.bRz = 2.6F;
+        m.bX = HER_BX; m.bY = HER_BY; m.bZ = HER_BZ; m.bRz = 2.2F;
         m.beX = 0.0F;
         m.beY = hasBelly ? HER_BEY : 0.0F;
         m.beZ = hasBelly ? HER_BEZ : 0.0F;
@@ -353,9 +353,9 @@ private static float smin(float a, float b, float k) {
         m.beRy = hasBelly ? HER_BERY : 0.0F;
         m.beRz = hasBelly ? HER_BERZ : 0.0F;
         m.buX = HER_BUX; m.buY = HER_BUY; m.buZ = HER_BUZ;
-        m.penX = 0.0F; m.penY = 12.3F; m.penZ = -1.95F; m.penLen = penLen; m.penRad = penRad;
-        m.armPX = 4.0F; m.armPY = 1.55F;
-        m.legPX = 2.65F; m.legPY = 12.0F;
+        m.penX = 0.0F; m.penY = 11.7F; m.penZ = -1.0F; m.penLen = penLen; m.penRad = penRad;
+        m.armPX = 3.4F; m.armPY = 0.8F;
+        m.legPX = 2.97F; m.legPY = 12.0F;
 
         computeColors(m, tr, tg, tb, hr, hg, hb, expr, clothed);
         return m;
