@@ -116,6 +116,8 @@ public class PregnancyData implements INBTSerializable<CompoundTag> {
     public void applyMobPreset(int newVariant) {
         variant = newVariant;
         editorDone = true;
+        // Finished mobs always show the own smooth body (no vanilla cubes / ellipsoid parts).
+        undressed = true;
         if (newVariant == 1) {
             hasVagina = true;
             hasPenis = false;

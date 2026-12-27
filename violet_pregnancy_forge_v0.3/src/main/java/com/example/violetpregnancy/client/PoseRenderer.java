@@ -3,11 +3,15 @@ package com.example.violetpregnancy.client;
 import com.example.violetpregnancy.PregnancyCapability;
 import com.example.violetpregnancy.PregnancyData;
 import com.example.violetpregnancy.VioletPregnancyMod;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -25,6 +29,9 @@ import net.minecraftforge.fml.common.Mod;
 public final class PoseRenderer {
     private PoseRenderer() {}
 
+    /** Vanilla parts hidden for one entity's render pass (own-body zombies/endermen), restored after. */
+    private static final Map<Integer, boolean[]> HIDDEN_PARTS = new HashMap<>();
+
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onPre(RenderLivingEvent.Pre<?, ?> event) {
@@ -35,6 +42,16 @@ public final class PoseRenderer {
                 && !NudePlayerRenderer.isActive() && NudePlayerRenderer.shouldReplace(player)) {
             event.setCanceled(true);
             NudePlayerRenderer.renderNude(player, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+            return;
+        }
+        // Finished mobs (own smooth body): hide the vanilla body cubes for this pass only,
+        // BodyFeaturesLayer draws the rigged body between Pre and Post.
+        if (data != null && pose <= 0 && (entity instanceof Zombie || entity instanceof EnderMan)
+                && BodyFeatures.useOwnBody(entity, data)) {
+            LivingEntityRenderer renderer = event.getRenderer();
+            if (renderer.getModel() instanceof HumanoidModel<?> humanoid) {
+                HIDDEN_PARTS.put(entity.getId(), PosedRenderer.hideBodyParts(humanoid, true));
+            }
             return;
         }
         if (data == null || pose <= 0) return;
@@ -49,5 +66,15 @@ public final class PoseRenderer {
         }
         PosedRenderer.render(entity, renderer, humanoid, data.pose,
                 event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), texture);
+    }
+
+    @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onPost(RenderLivingEvent.Post<?, ?> event) {
+        boolean[] saved = HIDDEN_PARTS.remove(event.getEntity().getId());
+        if (saved == null) return;
+        if (event.getRenderer().getModel() instanceof HumanoidModel<?> humanoid) {
+            PosedRenderer.restoreBodyParts(humanoid, saved);
+        }
     }
 }

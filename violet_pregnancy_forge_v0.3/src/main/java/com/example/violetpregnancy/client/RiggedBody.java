@@ -90,9 +90,17 @@ public final class RiggedBody {
         Matrix3f nmat = ps.normal();
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(SKIN));
         int[] q = mesh.quads;
+        boolean tallMob = entity instanceof EnderMan;
         for (int i = 0, n = mesh.qcount * 4; i < n; i++) {
             int v = q[i];
-            vc.vertex(mat, mesh.fx[v] * PX, mesh.fy[v] * PX, mesh.fz[v] * PX)
+            float vy = mesh.fy[v];
+            if (tallMob) {
+                // Endermen are much taller than humans: stretch the weighted limbs (long legs
+                // below the hip, longer arms below the shoulder) instead of scaling the torso.
+                vy += mesh.wLeg[v] * Math.max(0.0F, vy - 12.0F) * 1.35F;
+                vy += mesh.wArm[v] * Math.max(0.0F, vy - 3.0F) * 1.05F;
+            }
+            vc.vertex(mat, mesh.fx[v] * PX, vy * PX, mesh.fz[v] * PX)
                     .color(mesh.cr[v], mesh.cg[v], mesh.cb[v], 1.0F)
                     .uv(0.5F, 0.5F)
                     .overlayCoords(OverlayTexture.NO_OVERLAY)

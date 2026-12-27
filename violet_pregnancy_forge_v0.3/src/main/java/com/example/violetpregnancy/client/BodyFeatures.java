@@ -101,7 +101,8 @@ public class BodyFeatures {
     /** True when the entity is drawn with our own rigged body instead of the vanilla body cubes. */
     public static boolean useOwnBody(LivingEntity entity, PregnancyData data) {
         if (entity instanceof Violetta) return true;
-        return entity instanceof Player && data.undressed;
+        if (!data.undressed) return false;
+        return entity instanceof Player || entity instanceof Zombie || entity instanceof EnderMan;
     }
 
     /** Draws all extra parts, transformed to follow the vanilla "body" part of the parent model. */

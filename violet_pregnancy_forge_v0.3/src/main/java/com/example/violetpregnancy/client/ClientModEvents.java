@@ -28,6 +28,8 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.VIOLETTA.get(), ViolettaRenderer::new);
+        event.registerEntityRenderer(EntityType.ZOMBIE, CustomZombieRenderer::new);
+        event.registerEntityRenderer(EntityType.ENDERMAN, CustomEndermanRenderer::new);
     }
 
     @SubscribeEvent
