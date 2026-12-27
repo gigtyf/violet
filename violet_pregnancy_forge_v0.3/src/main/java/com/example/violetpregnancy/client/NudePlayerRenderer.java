@@ -18,15 +18,13 @@ import net.minecraft.resources.ResourceLocation;
  * colour (0-3) are chosen in the body editor and come from PregnancyData.
  */
 public class NudePlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final int TONES = 3;
-    private static final int HAIRS = 4;
-    private static final ResourceLocation[][] TEXTURES = new ResourceLocation[TONES][HAIRS];
+    /** Three fixed nude skins (skin + hair baked together), chosen in the body editor. */
+    private static final int SKINS = 3;
+    private static final ResourceLocation[] TEXTURES = new ResourceLocation[SKINS];
 
     static {
-        for (int t = 0; t < TONES; t++) {
-            for (int h = 0; h < HAIRS; h++) {
-                TEXTURES[t][h] = new ResourceLocation(VioletPregnancyMod.MODID, "textures/entity/nude_player_" + t + "_" + h + ".png");
-            }
+        for (int t = 0; t < SKINS; t++) {
+            TEXTURES[t] = new ResourceLocation(VioletPregnancyMod.MODID, "textures/entity/nude_" + t + ".png");
         }
     }
 
@@ -64,14 +62,12 @@ public class NudePlayerRenderer extends LivingEntityRenderer<AbstractClientPlaye
     }
 
     public static ResourceLocation textureFor(PregnancyData data) {
-        int tone = Math.floorMod(data.skinTone, TONES);
-        int hair = Math.floorMod(data.hairColor, HAIRS);
-        return TEXTURES[tone][hair];
+        return TEXTURES[Math.floorMod(data.skinTone, SKINS)];
     }
 
     @Override
     public ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
         PregnancyData data = PregnancyCapability.get(entity).orElse(null);
-        return data == null ? TEXTURES[0][0] : textureFor(data);
+        return data == null ? TEXTURES[0] : textureFor(data);
     }
 }

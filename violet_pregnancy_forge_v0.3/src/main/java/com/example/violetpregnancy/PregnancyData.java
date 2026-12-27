@@ -127,17 +127,17 @@ public class PregnancyData implements INBTSerializable<CompoundTag> {
         } else if (newVariant == 2) {
             hasVagina = true;
             hasPenis = true;
-            penisLength = 5;
-            penisGirth = 5;
-            balls = 5;
+            penisLength = 4;
+            penisGirth = 4;
+            balls = 4;
             bust = 3;
             hips = 3;
         } else {
             hasVagina = false;
             hasPenis = true;
-            penisLength = 4;
-            penisGirth = 4;
-            balls = 4;
+            penisLength = 3;
+            penisGirth = 3;
+            balls = 3;
             bust = 0;
             hips = 1;
         }

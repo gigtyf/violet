@@ -43,6 +43,8 @@ public final class Scenes {
         public final int fatherType;
         public final int escapeNeed;
         public final int totalTicks;
+        public final boolean topUndressedBefore;
+        public final boolean bottomUndressedBefore;
         public int ticksLeft;
         public int escapeProgress = 0;
 
@@ -55,6 +57,8 @@ public final class Scenes {
             this.ticksLeft = ticksLeft;
             this.totalTicks = ticksLeft;
             this.escapeNeed = escapeNeed;
+            this.topUndressedBefore = PregnancyCapability.get(top).map(d -> d.undressed).orElse(false);
+            this.bottomUndressedBefore = PregnancyCapability.get(bottom).map(d -> d.undressed).orElse(false);
         }
     }
 
@@ -107,6 +111,9 @@ public final class Scenes {
         }
         setPose(bottom, POSE_BENT);
         setPose(top, POSE_TOP);
+        // In a scene both partners are naked so the body parts (breasts, penis, ...) are visible.
+        setUndressed(top, true);
+        setUndressed(bottom, true);
 
         if (hostile && player == bottom) {
             Packets.sendToPlayer(player, new Packets.OpenStrugglePacket(session.ticksLeft));
@@ -249,6 +256,15 @@ public final class Scenes {
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 20, false, false, false));
     }
 
+    private static void setUndressed(LivingEntity entity, boolean value) {
+        PregnancyCapability.get(entity).ifPresent(data -> {
+            if (data.undressed != value) {
+                data.undressed = value;
+                Packets.broadcastSync(entity);
+            }
+        });
+    }
+
     public static void finish(Session session, boolean climax, boolean escaped, boolean notify) {
         BY_PLAYER.remove(session.player.getUUID());
         if (session.top instanceof Mob mob) {
@@ -264,6 +280,8 @@ public final class Scenes {
         }
         setPose(session.bottom, POSE_NONE);
         setPose(session.top, POSE_NONE);
+        setUndressed(session.top, session.topUndressedBefore);
+        setUndressed(session.bottom, session.bottomUndressedBefore);
 
         if (climax) {
             double multiplier = PregnancyCapability.get(session.top).map(d -> d.getSpermMultiplier()).orElse(0.0);

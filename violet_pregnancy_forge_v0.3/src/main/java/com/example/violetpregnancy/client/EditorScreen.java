@@ -18,11 +18,11 @@ import net.minecraft.network.chat.Component;
  * bust, hips/ass, penis length/girth, balls, vagina/penis toggles, "раздет", skin tone and hair colour.
  */
 public class EditorScreen extends Screen {
-    private static final String[] SKIN_NAMES = {"светлая", "смуглая", "тёмная"};
-    private static final String[] HAIR_NAMES = {"фиолетовые", "блонд", "чёрные", "розовые"};
-    private static final int[] SKIN_LIGHT = {0xFFF8D8C2, 0xFFF0C49F, 0xFFB98259};
-    private static final int[] SKIN_MID = {0xFFEAB89B, 0xFFD69A6E, 0xFF8A5A3C};
-    private static final int[] HAIR_MID = {0xFF8B5CF6, 0xFFF0D57A, 0xFF2E2E36, 0xFFF472B6};
+    private static final String[] SKIN_NAMES = {"1 (рыжая)", "2 (блондинка)", "3 (шатенка)"};
+    private static final int[] SKIN_LIGHT = {0xFFFFE1C2, 0xFFF7CBAE, 0xFFCE8E63};
+    private static final int[] SKIN_MID = {0xFFFFBD94, 0xFFE8A87C, 0xFFA66A45};
+    private static final int[] HAIR_MID = {0xFFE15F01, 0xFFF6D67C, 0xFF46301F};
+    private static final int CLOTH_COLOR = 0xCC7C3AED;
 
     private boolean hasVagina = true;
     private boolean hasPenis = false;
@@ -96,7 +96,7 @@ public class EditorScreen extends Screen {
                 penisGirth = data.penisGirth;
                 balls = data.balls;
                 skinTone = Math.floorMod(data.skinTone, SKIN_NAMES.length);
-                hairColor = Math.floorMod(data.hairColor, HAIR_NAMES.length);
+                hairColor = 0;
                 previewStage = data.getStage();
                 previewInflation = data.inflation;
                 previewCum = data.cumInside;
@@ -132,8 +132,7 @@ public class EditorScreen extends Screen {
         });
         undressed = addToggle(ctrlX + colW + gap, y, colW, 18, "Раздет", () -> undressed, () -> undressed = !undressed);
         y += rowH;
-        addCycleButton(ctrlX, y, colW, 18, "Кожа", SKIN_NAMES, () -> skinTone, v -> skinTone = v);
-        addCycleButton(ctrlX + colW + gap, y, colW, 18, "Волосы", HAIR_NAMES, () -> hairColor, v -> hairColor = v);
+        addCycleButton(ctrlX, y, colW, 18, "Скин", SKIN_NAMES, () -> skinTone, v -> skinTone = v);
         y += rowH;
 
         addRenderableWidget(Button.builder(Component.literal("Сохранить тело"), button -> {
@@ -210,12 +209,10 @@ public class EditorScreen extends Screen {
         double cx = x + w / 2.0;
         double top = y + 5.0;
 
-        boolean skinMode = undressed;
         int tone = Math.floorMod(skinTone, SKIN_LIGHT.length);
-        int hairIdx = Math.floorMod(hairColor, HAIR_MID.length);
-        int skin = skinMode ? SKIN_LIGHT[tone] : 0xFF7C3AED;
-        int skinDark = skinMode ? SKIN_MID[tone] : 0xFF5B21B6;
-        int hair = HAIR_MID[hairIdx];
+        int skin = SKIN_LIGHT[tone];
+        int skinDark = SKIN_MID[tone];
+        int hair = HAIR_MID[tone];
         int nipple = 0xFFE07C90;
         int tip = 0xFFD06B80;
         int shadow = 0x33000000;
@@ -292,7 +289,7 @@ public class EditorScreen extends Screen {
             double gw = (0.45 + penisGirth * 0.26) * u;
             double px = cx - gw / 2.0 + (1.4 + penisGirth * 0.2) * u;
             double py = top + 15.0 * u;
-            int shaftColor = skinMode ? SKIN_MID[tone] : 0xFF4C1D95;
+            int shaftColor = SKIN_MID[tone];
             graphics.fill(r(px), r(py), r(px + gw), r(py + len), shaftColor);
             graphics.fill(r(px), r(py + len - Math.max(0.35 * u, len * 0.22)), r(px + gw), r(py + len), tip);
             if (balls > 0) {
@@ -300,6 +297,14 @@ public class EditorScreen extends Screen {
                 fillEllipse(graphics, px - brr * 0.7, py + brr * 0.4, brr * 0.75, brr, skinDark);
                 fillEllipse(graphics, px + gw + brr * 0.7, py + brr * 0.4, brr * 0.75, brr, skinDark);
             }
+        }
+        if (!undressed) {
+            // Dressed: translucent clothes over the skin so the body shape is still visible.
+            graphics.fill(r(cx - shoulder), r(top + 6.8 * u), r(cx + shoulder), r(top + 14.7 * u), CLOTH_COLOR);
+            graphics.fill(r(cx - shoulder - armW), r(top + 7.0 * u), r(cx - shoulder), r(top + 13.8 * u), CLOTH_COLOR);
+            graphics.fill(r(cx + shoulder), r(top + 7.0 * u), r(cx + shoulder + armW), r(top + 13.8 * u), CLOTH_COLOR);
+            graphics.fill(r(cx - legGap - legW), r(legTop), r(cx - legGap), r(top + 19.2 * u), CLOTH_COLOR);
+            graphics.fill(r(cx + legGap), r(legTop), r(cx + legGap + legW), r(top + 19.2 * u), CLOTH_COLOR);
         }
         if (!hasPenis && !hasVagina) {
             graphics.drawCenteredString(font, "ни вагины, ни члена", x + w / 2, y + h - 34, 0xFF888888);

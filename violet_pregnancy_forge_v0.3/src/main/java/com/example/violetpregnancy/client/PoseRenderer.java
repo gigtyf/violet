@@ -6,6 +6,7 @@ import com.example.violetpregnancy.VioletPregnancyMod;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLivingEvent;
@@ -27,17 +28,24 @@ public final class PoseRenderer {
     @SubscribeEvent
     public static void onPre(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity entity = event.getEntity();
-        if (entity instanceof AbstractClientPlayer player && !NudePlayerRenderer.isActive() && NudePlayerRenderer.shouldReplace(player)) {
+        PregnancyData data = PregnancyCapability.get(entity).orElse(null);
+        int pose = data == null ? 0 : data.pose;
+        if (pose <= 0 && entity instanceof AbstractClientPlayer player
+                && !NudePlayerRenderer.isActive() && NudePlayerRenderer.shouldReplace(player)) {
             event.setCanceled(true);
             NudePlayerRenderer.renderNude(player, event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
             return;
         }
-        PregnancyData data = PregnancyCapability.get(entity).orElse(null);
-        if (data == null || data.pose <= 0) return;
+        if (data == null || pose <= 0) return;
         Object model = event.getRenderer().getModel();
         if (!(model instanceof HumanoidModel<?> humanoid)) return;
         event.setCanceled(true);
+        ResourceLocation texture = event.getRenderer().getTextureLocation(entity);
+        if (entity instanceof AbstractClientPlayer player && data.undressed) {
+            // A posed, undressed player must keep the chosen nude skin instead of the vanilla player skin.
+            texture = NudePlayerRenderer.textureFor(data);
+        }
         PosedRenderer.render(entity, event.getRenderer(), humanoid, data.pose,
-                event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+                event.getPartialTick(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), texture);
     }
 }

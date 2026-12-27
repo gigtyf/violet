@@ -2,6 +2,7 @@ package com.example.violetpregnancy.client;
 
 import com.example.violetpregnancy.PregnancyCapability;
 import com.example.violetpregnancy.PregnancyData;
+import com.example.violetpregnancy.Violetta;
 import com.example.violetpregnancy.VioletPregnancyMod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,6 +18,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 
 /**
@@ -34,17 +38,20 @@ public class BodyFeatures {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             new ResourceLocation(VioletPregnancyMod.MODID, "body_features"), "main");
 
-    private static final ResourceLocation CLOTH_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/cloth.png");
-    private static final ResourceLocation NIPPLE_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/nipple.png");
-    private static final ResourceLocation SHAFT_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/penis.png");
-    private static final ResourceLocation GLANS_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/glans.png");
-    private static final ResourceLocation BALLS_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/balls.png");
+    /**
+     * One neutral (grey) shading texture for every soft body part. The actual skin colour comes from the
+     * vertex tint, so the parts always match the skin of the character (three player skins, zombie,
+     * enderman, Violetta) instead of using a fixed colour that clashes with it.
+     */
+    private static final ResourceLocation SHADE_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/shade.png");
     private static final ResourceLocation BULGE_ZOMBIE_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/bulge_zombie.png");
     private static final ResourceLocation BULGE_ENDER_TEX = new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/bulge_ender.png");
-    private static final ResourceLocation[] SKIN_TEXES = {
-            new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/skin_0.png"),
-            new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/skin_1.png"),
-            new ResourceLocation(VioletPregnancyMod.MODID, "textures/body/skin_2.png")
+
+    /** Skin colour of the three selectable nude skins (matches average body colour of nude_0..2.png). */
+    private static final float[][] PLAYER_TINTS = {
+            {1.00F, 0.83F, 0.71F},
+            {0.97F, 0.74F, 0.59F},
+            {0.81F, 0.55F, 0.40F}
     };
 
     private static BodyFeatures shared;
@@ -237,36 +244,38 @@ public class BodyFeatures {
         setBulge(bulge3, (float) Math.sin(t3) * bulgeR, 9.8F + (float) Math.cos(t3) * bulgeR, bulgeZ,
                 bulgesVisible && zombieBulges);
 
-        int tone = Math.floorMod(data.skinTone, SKIN_TEXES.length);
-        VertexConsumer bodyBuf = buffers.getBuffer(RenderType.entitySolid(naked ? SKIN_TEXES[tone] : CLOTH_TEX));
-        VertexConsumer nippleBuf = buffers.getBuffer(RenderType.entitySolid(NIPPLE_TEX));
-        VertexConsumer shaftBuf = buffers.getBuffer(RenderType.entitySolid(SHAFT_TEX));
-        VertexConsumer glansBuf = buffers.getBuffer(RenderType.entitySolid(GLANS_TEX));
-        VertexConsumer ballsBuf = buffers.getBuffer(RenderType.entitySolid(BALLS_TEX));
+        // One texture + per-part vertex tint: every part gets the skin colour of this entity.
+        float[] skin = skinTint(entity, data);
+        float sr = skin[0], sg = skin[1], sb = skin[2];
+        float[] nippleTint = {sr * 0.95F, sg * 0.60F, sb * 0.64F};
+        float[] tipTint = {sr * 0.97F, sg * 0.56F, sb * 0.60F};
+        float[] clothTint = {0.42F, 0.24F, 0.74F};
+        VertexConsumer bodyBuf = buffers.getBuffer(RenderType.entityCutoutNoCull(SHADE_TEX));
         ResourceLocation bulgeTex = data.fatherType == 3 ? BULGE_ENDER_TEX : BULGE_ZOMBIE_TEX;
-        VertexConsumer bulgeBuf = buffers.getBuffer(RenderType.entitySolid(bulgeTex));
+        VertexConsumer bulgeBuf = buffers.getBuffer(RenderType.entityCutoutNoCull(bulgeTex));
 
         poseStack.pushPose();
         poseStack.translate(body.x / 16.0F, body.y / 16.0F, body.z / 16.0F);
         poseStack.mulPose(new Quaternionf().rotationXYZ(body.xRot, body.yRot, body.zRot));
         poseStack.scale(body.xScale, body.yScale, body.zScale);
 
-        renderPart(breastLeft, poseStack, bodyBuf, packedLight);
-        renderPart(breastRight, poseStack, bodyBuf, packedLight);
-        renderPart(belly, poseStack, bodyBuf, packedLight);
-        renderPart(assLeft, poseStack, bodyBuf, packedLight);
-        renderPart(assRight, poseStack, bodyBuf, packedLight);
-        renderPart(clothBulge, poseStack, bodyBuf, packedLight);
-        renderPart(shaft, poseStack, shaftBuf, packedLight);
-        renderPart(glans, poseStack, glansBuf, packedLight);
-        renderPart(ballLeft, poseStack, ballsBuf, packedLight);
-        renderPart(ballRight, poseStack, ballsBuf, packedLight);
-        renderPart(nippleLeft, poseStack, nippleBuf, packedLight);
-        renderPart(nippleRight, poseStack, nippleBuf, packedLight);
-        renderPart(navel, poseStack, nippleBuf, packedLight);
-        renderPart(bulge1, poseStack, bulgeBuf, packedLight);
-        renderPart(bulge2, poseStack, bulgeBuf, packedLight);
-        renderPart(bulge3, poseStack, bulgeBuf, packedLight);
+        float[] neutral = {1.0F, 1.0F, 1.0F};
+        renderPart(breastLeft, poseStack, bodyBuf, packedLight, sr, sg, sb);
+        renderPart(breastRight, poseStack, bodyBuf, packedLight, sr, sg, sb);
+        renderPart(belly, poseStack, bodyBuf, packedLight, sr, sg, sb);
+        renderPart(assLeft, poseStack, bodyBuf, packedLight, sr, sg, sb);
+        renderPart(assRight, poseStack, bodyBuf, packedLight, sr, sg, sb);
+        renderPart(clothBulge, poseStack, bodyBuf, packedLight, clothTint[0], clothTint[1], clothTint[2]);
+        renderPart(shaft, poseStack, bodyBuf, packedLight, sr * 0.96F, sg * 0.88F, sb * 0.85F);
+        renderPart(glans, poseStack, bodyBuf, packedLight, tipTint[0], tipTint[1], tipTint[2]);
+        renderPart(ballLeft, poseStack, bodyBuf, packedLight, sr * 0.94F, sg * 0.84F, sb * 0.80F);
+        renderPart(ballRight, poseStack, bodyBuf, packedLight, sr * 0.94F, sg * 0.84F, sb * 0.80F);
+        renderPart(nippleLeft, poseStack, bodyBuf, packedLight, nippleTint[0], nippleTint[1], nippleTint[2]);
+        renderPart(nippleRight, poseStack, bodyBuf, packedLight, nippleTint[0], nippleTint[1], nippleTint[2]);
+        renderPart(navel, poseStack, bodyBuf, packedLight, nippleTint[0], nippleTint[1], nippleTint[2]);
+        renderPart(bulge1, poseStack, bulgeBuf, packedLight, neutral[0], neutral[1], neutral[2]);
+        renderPart(bulge2, poseStack, bulgeBuf, packedLight, neutral[0], neutral[1], neutral[2]);
+        renderPart(bulge3, poseStack, bulgeBuf, packedLight, neutral[0], neutral[1], neutral[2]);
 
         poseStack.popPose();
     }
@@ -297,9 +306,22 @@ public class BodyFeatures {
         part.visible = visible && sx > 0.01F && sy > 0.01F && sz > 0.01F;
     }
 
-    private static void renderPart(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int packedLight) {
+    /** Skin colour (r, g, b in 0..1) used to tint the body parts so they match the character's skin. */
+    public static float[] skinTint(LivingEntity entity, PregnancyData data) {
+        if (entity instanceof Player) {
+            int tone = Math.floorMod(data.skinTone, PLAYER_TINTS.length);
+            return PLAYER_TINTS[tone].clone();
+        }
+        if (entity instanceof Zombie) return new float[]{0.46F, 0.64F, 0.42F};
+        if (entity instanceof EnderMan) return new float[]{0.13F, 0.11F, 0.17F};
+        if (entity instanceof Violetta) return new float[]{0.83F, 0.76F, 0.98F};
+        return new float[]{0.93F, 0.74F, 0.62F};
+    }
+
+    private static void renderPart(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int packedLight,
+                                   float red, float green, float blue) {
         if (part.visible) {
-            part.render(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            part.render(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
         }
     }
 }
