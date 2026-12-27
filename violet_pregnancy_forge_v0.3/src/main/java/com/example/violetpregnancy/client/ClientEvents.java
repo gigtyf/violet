@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.ItemInHandRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
@@ -78,7 +77,7 @@ public final class ClientEvents {
         if (mc.player == null) return;
         PregnancyData data = PregnancyCapability.get(mc.player).orElse(null);
         if (data == null || !data.undressed) return;
-        boolean right = event.getHand() == ItemInHandRenderer.Hand.RIGHT;
+        boolean right = !"LEFT".equals(event.getHand().name());
         if (right && !mc.player.getMainHandItem().isEmpty()) return;
         if (!right && !mc.player.getOffhandItem().isEmpty()) return;
 
