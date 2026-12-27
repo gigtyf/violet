@@ -1,0 +1,15 @@
+{
+  "item.violet_pregnancy.pregnancy_test": "Pregnancy Test",
+  "item.violet_pregnancy.belly_bandage": "Belly Bandage",
+  "item.violet_pregnancy.anti_parasite_tonic": "Anti-Parasite Tonic",
+  "item.violet_pregnancy.body_editor_card": "Body Editor Card",
+  "item.violet_pregnancy.baby_human": "Baby (Human)",
+  "item.violet_pregnancy.baby_zombie": "Baby (Zombie)",
+  "item.violet_pregnancy.baby_ender": "Baby (Enderman)",
+  "item.violet_pregnancy.violetta_corpse": "Violetta's Corpse",
+  "item.violet_pregnancy.violetta_spawn_egg": "Violetta Spawn Egg",
+  "entity.violet_pregnancy.violetta": "Violetta",
+  "key.categories.violetpregnancy": "Violet Pregnancy",
+  "key.violetpregnancy.editor": "Body Editor (G)",
+  "key.violetpregnancy.birth": "Birth Ritual (B)"
+}
