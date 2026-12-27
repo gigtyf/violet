@@ -42,8 +42,6 @@ public final class ClientModEvents {
         addTo(zombie, root);
         Object enderman = event.getRenderer(EntityType.ENDERMAN);
         addTo(enderman, root);
-        Object violetta = event.getRenderer(ModEntities.VIOLETTA.get());
-        addTo(violetta, root);
         // Replacement renderer used in "раздет" mode (draws the player with the nude skin).
         NudePlayerRenderer.install(new NudePlayerRenderer(event.getContext()));
     }

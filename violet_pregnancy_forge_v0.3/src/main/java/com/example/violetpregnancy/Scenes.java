@@ -169,6 +169,15 @@ public final class Scenes {
             if (session.ticksLeft % 10 == 0) {
                 spawnParticles(level, session, 12);
             }
+            // Arousal builds up during the scene -> the penis grows from soft to erect automatically.
+            if (session.ticksLeft % 20 == 0) {
+                PregnancyCapability.get(session.player).ifPresent(d -> d.lust = Math.min(100, d.lust + 2));
+                PregnancyCapability.get(session.top).ifPresent(d -> d.lust = Math.min(100, d.lust + 2));
+                PregnancyCapability.get(session.bottom).ifPresent(d -> d.lust = Math.min(100, d.lust + 2));
+                Packets.sendSync(session.player, session.player);
+                if (session.top instanceof Violetta) Packets.sendSync(session.player, session.top);
+                if (session.bottom instanceof Violetta) Packets.sendSync(session.player, session.bottom);
+            }
             session.ticksLeft--;
             if (session.ticksLeft <= 0) {
                 finish(session, true, false, true);
@@ -192,9 +201,9 @@ public final class Scenes {
         // Phase comes from the entity's own tick counter so the client-side rig leans in the same rhythm.
         double time = top.tickCount * THRUST_SPEED;
         double thrust = Math.sin(time);
-        double behind = 0.78 + (bottom instanceof ServerPlayer ? 0.18 : 0.0);
-        Vec3 desired = bottom.position().subtract(forward.scale(behind - thrust * 0.16));
-        double bob = Math.max(0.0, thrust) * 0.05;
+        double behind = 0.80 + (bottom instanceof ServerPlayer ? 0.14 : 0.0);
+        Vec3 desired = bottom.position().subtract(forward.scale(behind - thrust * 0.34));
+        double bob = Math.max(0.0, thrust) * 0.04;
         top.setPos(desired.x, bottom.getY() + bob, desired.z);
         face(top, yaw);
         // The bottom mob (if any) is pushed forward a tiny bit on every thrust; players stay put.

@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -78,6 +79,34 @@ public class BodyFeatures {
     /** Draws all extra parts, transformed to follow the vanilla "body" part of the parent model. */
     public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight, LivingEntity entity,
                        float limbSwing, float limbSwingAmount, float ageInTicks, ModelPart body) {
+        renderExtra(poseStack, buffers, packedLight, entity, limbSwing, limbSwingAmount, ageInTicks, body);
+    }
+
+    /**
+     * Full entry point: undressed players and Violetta get the own rigged body ({@link RiggedBody});
+     * other mobs/players (dressed) keep the vanilla model plus the extra soft parts.
+     */
+    public void renderAll(PoseStack poseStack, MultiBufferSource buffers, int packedLight, LivingEntity entity,
+                          float limbSwing, float limbSwingAmount, float ageInTicks, HumanoidModel<?> model,
+                          float partial) {
+        PregnancyData data = PregnancyCapability.get(entity).orElse(null);
+        if (data == null || model == null) return;
+        if (useOwnBody(entity, data)) {
+            RiggedBody.render(poseStack, buffers, packedLight, entity, data, model, partial, 0.0D);
+            return;
+        }
+        renderExtra(poseStack, buffers, packedLight, entity, limbSwing, limbSwingAmount, ageInTicks, model.body);
+    }
+
+    /** True when the entity is drawn with our own rigged body instead of the vanilla body cubes. */
+    public static boolean useOwnBody(LivingEntity entity, PregnancyData data) {
+        if (entity instanceof Violetta) return true;
+        return entity instanceof Player && data.undressed;
+    }
+
+    /** Draws all extra parts, transformed to follow the vanilla "body" part of the parent model. */
+    public void renderExtra(PoseStack poseStack, MultiBufferSource buffers, int packedLight, LivingEntity entity,
+                            float limbSwing, float limbSwingAmount, float ageInTicks, ModelPart body) {
         PregnancyData data = PregnancyCapability.get(entity).orElse(null);
         if (data == null || body == null) return;
 
@@ -259,7 +288,7 @@ public class BodyFeatures {
         }
         if (entity instanceof Zombie) return new float[]{0.42F, 0.60F, 0.38F};
         if (entity instanceof EnderMan) return new float[]{0.10F, 0.09F, 0.14F};
-        if (entity instanceof Violetta) return new float[]{0.78F, 0.72F, 0.93F};
+        if (entity instanceof Violetta) return new float[]{0.64F, 0.58F, 0.80F};
         return new float[]{0.93F, 0.74F, 0.62F};
     }
 }

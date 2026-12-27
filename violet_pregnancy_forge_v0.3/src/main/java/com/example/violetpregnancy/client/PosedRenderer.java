@@ -2,6 +2,8 @@ package com.example.violetpregnancy.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.example.violetpregnancy.PregnancyCapability;
+import com.example.violetpregnancy.PregnancyData;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -103,8 +105,8 @@ public final class PosedRenderer {
             // Lying: the body centre (half thickness ~0.14) rests on the surface.
             drop = GROUND - HIP - (surfaceY + 0.14D) / scale;
         } else if (pose == POSE_TOP) {
-            // Kneeling: hips half a block above the ground.
-            drop = GROUND - HIP - 0.50D / scale;
+            // Kneeling: hips just above the ground, lifted so the hips line up with the bent partner.
+            drop = GROUND - HIP - 0.58D / scale;
         } else {
             // Bent over: legs are vertical, the hips stay at their normal height.
             drop = 0.0D;
@@ -125,12 +127,62 @@ public final class PosedRenderer {
         if (rig.bob != 0.0D) poseStack.translate(0.0D, -rig.bob, 0.0D);
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
-        model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-        BodyFeatures features = BodyFeatures.getShared();
-        if (features != null) {
-            features.render(poseStack, buffer, packedLight, entity, 0.0F, 0.0F, age, humanoid.body);
+        PregnancyData data = PregnancyCapability.get(entity).orElse(null);
+        boolean ownBody = data != null && BodyFeatures.useOwnBody(entity, data);
+        boolean[] saved = hideBodyParts(humanoid, ownBody);
+        try {
+            model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            if (ownBody) {
+                RiggedBody.render(poseStack, buffer, packedLight, entity, data, humanoid, partial, rig.lean);
+            } else {
+                BodyFeatures features = BodyFeatures.getShared();
+                if (features != null) {
+                    features.render(poseStack, buffer, packedLight, entity, 0.0F, 0.0F, age, humanoid.body);
+                }
+            }
+        } finally {
+            restoreBodyParts(humanoid, saved);
         }
         poseStack.popPose();
+    }
+
+    /** Hides the vanilla body cubes when our own rigged body is drawn instead. */
+    public static boolean[] hideBodyParts(HumanoidModel<?> model, boolean hide) {
+        boolean[] saved = {
+                model.body.visible, model.rightArm.visible, model.leftArm.visible,
+                model.rightLeg.visible, model.leftLeg.visible
+        };
+        if (hide) {
+            model.body.visible = false;
+            model.rightArm.visible = false;
+            model.leftArm.visible = false;
+            model.rightLeg.visible = false;
+            model.leftLeg.visible = false;
+            if (model instanceof PlayerModel<?> player) {
+                player.jacket.visible = false;
+                player.rightSleeve.visible = false;
+                player.leftSleeve.visible = false;
+                player.rightPants.visible = false;
+                player.leftPants.visible = false;
+            }
+        }
+        return saved;
+    }
+
+    public static void restoreBodyParts(HumanoidModel<?> model, boolean[] saved) {
+        if (saved == null || saved.length < 5) return;
+        model.body.visible = saved[0];
+        model.rightArm.visible = saved[1];
+        model.leftArm.visible = saved[2];
+        model.rightLeg.visible = saved[3];
+        model.leftLeg.visible = saved[4];
+        if (model instanceof PlayerModel<?> player) {
+            player.jacket.visible = true;
+            player.rightSleeve.visible = true;
+            player.leftSleeve.visible = true;
+            player.rightPants.visible = true;
+            player.leftPants.visible = true;
+        }
     }
 
     /**

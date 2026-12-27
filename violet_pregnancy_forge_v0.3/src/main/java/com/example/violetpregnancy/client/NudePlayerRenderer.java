@@ -66,6 +66,19 @@ public class NudePlayerRenderer extends LivingEntityRenderer<AbstractClientPlaye
     }
 
     @Override
+    public void render(AbstractClientPlayer entity, float entityYaw, float partialTicks, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        // Own rigged body is drawn by BodyFeaturesLayer, so hide the vanilla body cubes (head/hat stay).
+        PlayerModel<AbstractClientPlayer> m = this.getModel();
+        boolean[] saved = PosedRenderer.hideBodyParts(m, true);
+        try {
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        } finally {
+            PosedRenderer.restoreBodyParts(m, saved);
+        }
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
         PregnancyData data = PregnancyCapability.get(entity).orElse(null);
         return data == null ? TEXTURES[0] : textureFor(data);

@@ -34,7 +34,12 @@ public class BodyFeaturesLayer<T extends LivingEntity, M extends EntityModel<T>>
         if (data == null || data.pose > 0) return;
         BodyFeatures features = BodyFeatures.getShared();
         if (features == null) return;
-        ModelPart body = findBodyPart(getParentModel());
+        M parent = getParentModel();
+        if (parent instanceof HumanoidModel<?> humanoid) {
+            features.renderAll(poseStack, buffers, packedLight, entity, limbSwing, limbSwingAmount, ageInTicks, humanoid, partialTicks);
+            return;
+        }
+        ModelPart body = findBodyPart(parent);
         if (body == null) return;
         features.render(poseStack, buffers, packedLight, entity, limbSwing, limbSwingAmount, ageInTicks, body);
     }
